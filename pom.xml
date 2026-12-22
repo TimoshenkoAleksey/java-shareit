@@ -164,6 +164,31 @@
 				</plugin>
 			</plugins>
 		</pluginManagement>
+		<plugins>
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-enforcer-plugin</artifactId>
+				<version>3.5.0</version>
+				<configuration>
+					<rules>
+						<requireJavaVersion>
+							<version>[11,)</version>
+						</requireJavaVersion>
+						<requireMavenVersion>
+							<version>[3.8.0,)</version>
+						</requireMavenVersion>
+					</rules>
+				</configuration>
+				<executions>
+					<execution>
+						<id>enforce</id>
+						<goals>
+							<goal>enforce</goal>
+						</goals>
+					</execution>
+				</executions>
+			</plugin>
+		</plugins>
 	</build>
 	<profiles>
 		<profile>

@@ -1,12 +1,91 @@
-# java-shareit
-Template repository for Shareit project.
+# ShareIt (java-shareit)
 
-The ShareIt project is a microservices application for renting items.
+RESTful многомодульное веб-приложение для аренды вещей (шеринга) с микросервисной архитектурой Gateway–Server. Учебный проект, выполненный индивидуально, с упором на валидацию, работу с данными и тестирование.
 
-Technology Stack: Java 11, Spring Boot, Maven, Lombok, JPA, Hibernate, H2, PostgreSQL, Mockito, Docker.
+## 🚀 Основные возможности
 
-About the Project: A RESTful multi-module web-service for sharing items with Gateway-Server architecture. The application consists of three microservices: Gateway for request validation, Server containing business logic, and the database. Each microservice is deployed in its own Docker container.
+- **Пользователи:** регистрация, обновление и получение данных пользователя.
+- **Предметы:** добавление, обновление, получение и поиск вещей (с фильтрацией по доступности и поиском по названию/описанию).
+- **Запросы на аренду:** создание запросов на бронирование, подтверждение или отклонение владельцем, получение списков запросов.
+- **Комментарии:** возможность оставить отзыв к завершённой аренде.
+- **Валидация:** проверка входящих DTO на уровне Gateway и бизнес-правила на уровне Server.
+- **Обработка ошибок:** централизованный `ErrorHandler` с единым форматом ответа об ошибках.
 
-Key Functionality: Registration, updating, and retrieval of users Addition, updating, retrieval, and searching of items Management of rental requests for items Handling requests to rent desired items Commenting on completed rentals
+## 🏗 Архитектура
 
-How to Use: Run mvn clean package. Start the application with docker-compose up -d
+Проект состоит из двух независимых модулей, каждый из которых разворачивается в собственном Docker-контейнере:
+
+- **`gateway`** — микросервис-шлюз: принимает HTTP-запросы, валидирует входящие данные и проксирует запросы на сервер (`ShareItGateway`).
+- **`server`** — микросервис с бизнес-логикой: работа с БД, сущностями и сервисами (`ShareItServer`).
+
+Взаимодействие между сервисами — через REST.
+
+**Структура `gateway`:**
+- `booking`, `item`, `request`, `user` — контроллеры, DTO, клиенты (`*Client`) и валидаторы;
+- `client` — базовый клиент (`BaseClient`);
+- `error` — `ErrorHandler`, `ErrorResponse`, `ValidationException`;
+- `validation` — кастомные валидаторы (`BookingValidation`, `ItemValidation`, `UserValidation`).
+
+**Структура `server`:**
+- `booking`, `comment`, `item`, `request`, `user` — контроллеры, DTO, мапперы, модели, репозитории и сервисы;
+- `exception` — кастомные исключения (`NotFoundException`, `ValidationException`, `IllegalStatusException`, `EmailAlreadyExistsException`) и глобальный `ErrorHandler`;
+- `validation` — валидация (`Valid`).
+
+## 🛠 Технологии
+
+- **Java 11**;
+- **Spring Boot** (Spring Web, Spring Data JPA);
+- **Maven** (многомодульная сборка);
+- **Hibernate**;
+- **PostgreSQL** (основная БД) и **H2** (тестовая БД);
+- **Lombok**;
+- **Jackson**;
+- **JUnit 5 / Mockito** (юнит- и интеграционные тесты);
+- **Docker / Docker Compose**;
+- **Checkstyle** и **SpotBugs** (профиль `check`);
+- **JaCoCo** (профиль `coverage`).
+
+## 🗄 База данных
+
+Схема БД описана в `server/src/main/resources/schema.sql` и включает таблицы для пользователей, предметов, бронирований, запросов и комментариев.
+
+## 🚦 Как запустить
+
+1. Убедитесь, что установлены **Docker** и **Docker Compose**.
+2. В корневой директории проекта выполните:
+   ```bash
+   docker-compose up -d
+   ```
+3. Сервисы будут доступны:
+   - **Gateway**: `http://localhost:8080`
+   - **Server**: `http://localhost:9090`
+4. Для остановки:
+   ```bash
+   docker-compose down
+   ```
+
+*(База данных PostgreSQL поднимается автоматически в контейнере `db`. При необходимости сборку можно выполнить заранее: `mvn clean package`, но `docker-compose` собирает образы сам через директивы `build:`.)*
+
+## 🧪 Тестирование
+
+В проекте есть юнит- и интеграционные тесты (JUnit 5):
+- контроллеры (`*ControllerTest`),
+- репозитории (`*RepositoryTest`),
+- сервисы (`*ServiceTest`, `*ServiceIntegrationTest`),
+- валидация (`ValidTest`).
+
+Для запуска тестов выполните:
+```bash
+mvn test
+```
+
+## 📚 Дополнительно
+
+- `checkstyle.xml` — правила стиля кода.
+- `lombok.config` — настройки Lombok.
+- `postman/sprint.json` — коллекция запросов для ручной проверки API.
+- `gateway/Dockerfile` и `server/Dockerfile` — сборка контейнеров.
+
+---
+
+Проект создан в учебных целях.
